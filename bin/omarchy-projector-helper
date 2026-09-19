@@ -388,7 +388,7 @@ def cmd_status(store: PrivateDirectory):
         except Exception:
             pass
 
-    # Portal ScreenCast check / auto-healing
+    # Portal ScreenCast check / auto-healing (verifies actual D-Bus interface)
     portal_ok = False
     try:
         s_out = subprocess.run(
@@ -397,7 +397,20 @@ def cmd_status(store: PrivateDirectory):
             timeout=2,
         )
         if s_out.returncode == 0:
-            portal_ok = True
+            chk = subprocess.run(
+                ["busctl", "--user", "introspect", "org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop", "org.freedesktop.portal.ScreenCast"],
+                capture_output=True, text=True, timeout=1
+            )
+            if chk.returncode == 0:
+                portal_ok = True
+            else:
+                subprocess.run(["systemctl", "--user", "restart", "xdg-desktop-portal"], capture_output=True)
+                chk2 = subprocess.run(
+                    ["busctl", "--user", "introspect", "org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop", "org.freedesktop.portal.ScreenCast"],
+                    capture_output=True, text=True, timeout=1
+                )
+                if chk2.returncode == 0:
+                    portal_ok = True
         else:
             if Path("/usr/lib/xdg-desktop-portal-hyprland").is_file() or Path(
                 "/usr/lib/systemd/user/xdg-desktop-portal-hyprland.service"
@@ -407,10 +420,10 @@ def cmd_status(store: PrivateDirectory):
                     capture_output=True,
                     timeout=2,
                 )
+                subprocess.run(["systemctl", "--user", "restart", "xdg-desktop-portal"], capture_output=True)
                 chk = subprocess.run(
-                    ["systemctl", "--user", "is-active", "--quiet", "xdg-desktop-portal-hyprland"],
-                    capture_output=True,
-                    timeout=2,
+                    ["busctl", "--user", "introspect", "org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop", "org.freedesktop.portal.ScreenCast"],
+                    capture_output=True, text=True, timeout=1
                 )
                 if chk.returncode == 0:
                     portal_ok = True
@@ -575,7 +588,7 @@ def cmd_launch():
         print("not_installed")
         sys.exit(1)
 
-    # Ensure hyprland portal is active
+    # Ensure hyprland portal and ScreenCast interface are active
     try:
         s_out = subprocess.run(
             ["systemctl", "--user", "is-active", "--quiet", "xdg-desktop-portal-hyprland"],
@@ -583,6 +596,13 @@ def cmd_launch():
         )
         if s_out.returncode != 0:
             subprocess.run(["systemctl", "--user", "start", "xdg-desktop-portal-hyprland"], capture_output=True)
+
+        chk = subprocess.run(
+            ["busctl", "--user", "introspect", "org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop", "org.freedesktop.portal.ScreenCast"],
+            capture_output=True, text=True, timeout=1
+        )
+        if chk.returncode != 0:
+            subprocess.run(["systemctl", "--user", "restart", "xdg-desktop-portal"], capture_output=True)
     except Exception:
         pass
 
