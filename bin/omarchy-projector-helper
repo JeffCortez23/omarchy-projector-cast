@@ -24,27 +24,25 @@ class PrivateDirectory:
     """Manages private state directory descriptor using O_NOFOLLOW and strict permissions."""
 
     def __init__(self, path: Path):
-        path = Path(path).resolve()
+        path = Path(path)
         if not path.is_absolute() or ".." in path.parts or len(path.parts) < 3:
             raise ValueError("unsafe state directory path")
 
         fd = os.open("/", os.O_RDONLY | os.O_DIRECTORY)
         try:
-            for i, part in enumerate(path.parts[1:], 1):
+            for part in path.parts[1:]:
                 try:
+                    st = os.lstat(part, dir_fd=fd)
+                    if stat.S_ISLNK(st.st_mode):
+                        raise ValueError(f"unsafe state path: symlink rejected at {part}")
+                    if not stat.S_ISDIR(st.st_mode):
+                        raise ValueError(f"unsafe state path: {part} is not a directory")
                     child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
                 except FileNotFoundError:
                     os.mkdir(part, 0o700, dir_fd=fd)
                     child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
                 except OSError as err:
-                    # If leaf component was replaced with a symlink, safely remove and create genuine dir
-                    if i == len(path.parts) - 1:
-                        with contextlib.suppress(FileNotFoundError):
-                            os.unlink(part, dir_fd=fd)
-                        os.mkdir(part, 0o700, dir_fd=fd)
-                        child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
-                    else:
-                        raise ValueError(f"unsafe state ancestor {part}: {err}") from err
+                    raise ValueError(f"unsafe state component {part}: {err}") from err
 
                 os.close(fd)
                 fd = child
