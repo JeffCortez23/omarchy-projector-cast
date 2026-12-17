@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 import "I18n.js" as I18n
 
 Panel {
@@ -185,8 +186,13 @@ Panel {
     onTriggered: root.refresh()
   }
 
-  implicitWidth: button.implicitWidth
-  implicitHeight: button.implicitHeight
+  readonly property bool vertical: root.bar ? root.bar.vertical : false
+  readonly property int barSize: root.bar && root.bar.barSize > 0
+    ? root.bar.barSize
+    : (root.vertical ? Style.bar.sizeVertical : Style.bar.sizeHorizontal)
+
+  implicitWidth: root.vertical ? root.barSize : button.implicitWidth
+  implicitHeight: root.vertical ? button.implicitHeight : root.barSize
 
   // Botón distintivo de Cast en la Barra Superior de Omarchy
   BarIconButton {
@@ -194,7 +200,7 @@ Panel {
     anchors.fill: parent
     bar: root.bar
     text: root.gndRunning ? "󰄙" : (root.presentationMode ? "🛡️" : "󰄘")
-    foreground: root.gndRunning ? Color.accent : (root.presentationMode ? Color.accent : (root.bar ? root.bar.foreground : Color.foreground))
+    foreground: root.gndRunning ? Commons.Color.accent : (root.presentationMode ? Commons.Color.accent : (root.bar ? root.bar.foreground : Commons.Color.foreground))
     tooltipText: root.gndRunning ? root.t("tooltipCasting") : (root.presentationMode ? root.t("presentationMode") + " (" + root.t("active") + ")" : root.t("tooltipIdle"))
     onPressed: function(b) {
       if (b === Qt.RightButton) {
@@ -231,12 +237,12 @@ Panel {
         title: root.t("title")
         meta: root.t("meta")
         detail: root.gndRunning ? root.t("statusCasting") : root.t("statusReady")
-        foreground: root.bar ? root.bar.foreground : Color.foreground
+        foreground: root.bar ? root.bar.foreground : Commons.Color.foreground
         fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
         iconComponent: Component {
           Text {
             text: root.gndRunning ? "󰄙" : (root.presentationMode ? "🛡️" : "󰄘")
-            color: root.gndRunning ? Color.accent : (root.presentationMode ? Color.accent : (root.bar ? root.bar.foreground : Color.foreground))
+            color: root.gndRunning ? Commons.Color.accent : (root.presentationMode ? Commons.Color.accent : (root.bar ? root.bar.foreground : Commons.Color.foreground))
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.display
           }
@@ -246,7 +252,7 @@ Panel {
             text: root.gndRunning ? root.t("btnStop") : root.t("btnMirror")
             iconText: root.gndRunning ? "󰓛" : "󰄘"
             bordered: true
-            foreground: root.gndRunning ? Color.urgent : (root.bar ? root.bar.foreground : Color.foreground)
+            foreground: root.gndRunning ? Commons.Color.urgent : (root.bar ? root.bar.foreground : Commons.Color.foreground)
             fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
             onClicked: {
               if (root.gndRunning) {
@@ -266,7 +272,7 @@ Panel {
         tooltipText: root.t("presentationDesc")
         bordered: true
         active: root.presentationMode
-        foreground: root.presentationMode ? Color.accent : (root.bar ? root.bar.foreground : Color.foreground)
+        foreground: root.presentationMode ? Commons.Color.accent : (root.bar ? root.bar.foreground : Commons.Color.foreground)
         fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
         fontSize: Style.font.caption
         onClicked: root.togglePresentationMode()
@@ -279,7 +285,7 @@ Panel {
         height: Style.space(42)
         radius: Style.radius(6)
         color: Qt.rgba(1, 0.3, 0.2, 0.15)
-        border.color: Color.urgent
+        border.color: Commons.Color.urgent
 
         Row {
           anchors.fill: parent
@@ -294,7 +300,7 @@ Panel {
 
           Text {
             text: root.t("notInstalled")
-            color: Color.urgent
+            color: Commons.Color.urgent
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.caption
             wrapMode: Text.WordWrap
@@ -303,12 +309,12 @@ Panel {
         }
       }
 
-      PanelSeparator { foreground: root.bar ? root.bar.foreground : Color.foreground }
+      PanelSeparator { foreground: root.bar ? root.bar.foreground : Commons.Color.foreground }
 
       // ---------- Sección 1: Transmitir / Duplicar ----------
       PanelSectionHeader {
         text: root.t("secStream")
-        foreground: root.bar ? root.bar.foreground : Color.foreground
+        foreground: root.bar ? root.bar.foreground : Commons.Color.foreground
         fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
       }
 
@@ -318,17 +324,17 @@ Panel {
         iconText: "󰤨"
         bordered: true
         selected: true
-        foreground: root.bar ? root.bar.foreground : Color.foreground
+        foreground: root.bar ? root.bar.foreground : Commons.Color.foreground
         fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
         onClicked: root.launchGND()
       }
 
-      PanelSeparator { foreground: root.bar ? root.bar.foreground : Color.foreground }
+      PanelSeparator { foreground: root.bar ? root.bar.foreground : Commons.Color.foreground }
 
       // ---------- Sección 2: Ajustar Resolución & Relación de Aspecto ----------
       PanelSectionHeader {
         text: root.t("secResolution")
-        foreground: root.bar ? root.bar.foreground : Color.foreground
+        foreground: root.bar ? root.bar.foreground : Commons.Color.foreground
         fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
       }
 
@@ -340,7 +346,7 @@ Panel {
 
         Text {
           text: root.t("targetMonitor") + ":"
-          color: root.bar ? root.bar.foreground : Color.foreground
+          color: root.bar ? root.bar.foreground : Commons.Color.foreground
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.caption
           font.bold: true
@@ -354,7 +360,7 @@ Panel {
             text: modelData.name + (modelData.focused ? " ★" : "")
             bordered: true
             active: (root.selectedMonitor || root.primaryMonitor) === modelData.name
-            foreground: ((root.selectedMonitor || root.primaryMonitor) === modelData.name) ? Color.accent : (root.bar ? root.bar.foreground : Color.foreground)
+            foreground: ((root.selectedMonitor || root.primaryMonitor) === modelData.name) ? Commons.Color.accent : (root.bar ? root.bar.foreground : Commons.Color.foreground)
             fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
             fontSize: Style.font.caption
             onClicked: root.selectedMonitor = modelData.name
@@ -365,7 +371,7 @@ Panel {
       Text {
         width: parent.width
         text: root.t("resIntro")
-        color: Qt.darker(root.bar ? root.bar.foreground : Color.foreground, 1.2)
+        color: Qt.darker(root.bar ? root.bar.foreground : Commons.Color.foreground, 1.2)
         font.family: root.bar ? root.bar.fontFamily : Style.font.family
         font.pixelSize: Style.font.caption
         wrapMode: Text.WordWrap
@@ -385,7 +391,7 @@ Panel {
 
             Text {
               text: root.t(modelData.titleKey)
-              color: root.bar ? root.bar.foreground : Color.foreground
+              color: root.bar ? root.bar.foreground : Commons.Color.foreground
               font.family: root.bar ? root.bar.fontFamily : Style.font.family
               font.pixelSize: Style.font.caption
               font.bold: true
@@ -404,7 +410,7 @@ Panel {
                   tooltipText: root.t(modelData.descKey)
                   bordered: true
                   active: root.currentResolution.indexOf(modelData.mode.split("@")[0]) === 0
-                  foreground: (root.currentResolution.indexOf(modelData.mode.split("@")[0]) === 0) ? Color.accent : (root.bar ? root.bar.foreground : Color.foreground)
+                  foreground: (root.currentResolution.indexOf(modelData.mode.split("@")[0]) === 0) ? Commons.Color.accent : (root.bar ? root.bar.foreground : Commons.Color.foreground)
                   fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
                   fontSize: Style.font.caption
                   onClicked: {
@@ -424,7 +430,7 @@ Panel {
 
         Text {
           text: "⚙️ " + root.t("secCustomRes")
-          color: root.bar ? root.bar.foreground : Color.foreground
+          color: root.bar ? root.bar.foreground : Commons.Color.foreground
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.caption
           font.bold: true
@@ -440,7 +446,7 @@ Panel {
             width: parent.width - scaleBox.width - customBtn.width - Style.space(12)
             radius: Style.radius(6)
             color: Qt.rgba(1, 1, 1, 0.07)
-            border.color: customResInput.activeFocus ? Color.accent : Qt.rgba(1, 1, 1, 0.15)
+            border.color: customResInput.activeFocus ? Commons.Color.accent : Qt.rgba(1, 1, 1, 0.15)
 
             TextInput {
               id: customResInput
@@ -448,7 +454,7 @@ Panel {
               anchors.leftMargin: Style.space(8)
               anchors.rightMargin: Style.space(8)
               verticalAlignment: TextInput.AlignVCenter
-              color: root.bar ? root.bar.foreground : Color.foreground
+              color: root.bar ? root.bar.foreground : Commons.Color.foreground
               font.family: root.bar ? root.bar.fontFamily : Style.font.family
               font.pixelSize: Style.font.caption
               clip: true
@@ -474,7 +480,7 @@ Panel {
             width: Style.space(60)
             radius: Style.radius(6)
             color: Qt.rgba(1, 1, 1, 0.07)
-            border.color: customScaleInput.activeFocus ? Color.accent : Qt.rgba(1, 1, 1, 0.15)
+            border.color: customScaleInput.activeFocus ? Commons.Color.accent : Qt.rgba(1, 1, 1, 0.15)
 
             TextInput {
               id: customScaleInput
@@ -484,7 +490,7 @@ Panel {
               verticalAlignment: TextInput.AlignVCenter
               horizontalAlignment: TextInput.AlignHCenter
               text: "1"
-              color: root.bar ? root.bar.foreground : Color.foreground
+              color: root.bar ? root.bar.foreground : Commons.Color.foreground
               font.family: root.bar ? root.bar.fontFamily : Style.font.family
               font.pixelSize: Style.font.caption
               clip: true
@@ -499,7 +505,7 @@ Panel {
             text: root.t("btnApplyCustom")
             iconText: "󰄬"
             bordered: true
-            foreground: Color.accent
+            foreground: Commons.Color.accent
             fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
             fontSize: Style.font.caption
             onClicked: {
@@ -520,7 +526,7 @@ Panel {
 
         Text {
           text: root.t("currentMode") + ": " + root.currentResolution + " (" + root.t("scale") + " " + root.currentScale + "x)"
-          color: Color.accent
+          color: Commons.Color.accent
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.caption
           font.bold: true
@@ -533,19 +539,19 @@ Panel {
           text: root.t("btnResetNative") + " (" + root.nativeResolution.split("@")[0] + " " + root.nativeScale + "x)"
           iconText: "󰁯"
           bordered: true
-          foreground: root.bar ? root.bar.foreground : Color.foreground
+          foreground: root.bar ? root.bar.foreground : Commons.Color.foreground
           fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
           fontSize: Style.font.caption
           onClicked: root.resetResolution()
         }
       }
 
-      PanelSeparator { foreground: root.bar ? root.bar.foreground : Color.foreground }
+      PanelSeparator { foreground: root.bar ? root.bar.foreground : Commons.Color.foreground }
 
       // ---------- Sección 3: Diagnóstico & Red ----------
       PanelSectionHeader {
         text: root.t("secStatus")
-        foreground: root.bar ? root.bar.foreground : Color.foreground
+        foreground: root.bar ? root.bar.foreground : Commons.Color.foreground
         fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
       }
 
@@ -554,13 +560,13 @@ Panel {
         spacing: Style.space(8)
         Text {
           text: "• " + root.t("p2pLabel") + ":"
-          color: root.bar ? root.bar.foreground : Color.foreground
+          color: root.bar ? root.bar.foreground : Commons.Color.foreground
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.caption
         }
         Text {
           text: root.p2pSupported ? root.t("supported") + " (" + root.p2pInterface + ") ✓" : root.t("notDetected") + " ✗"
-          color: root.p2pSupported ? Color.accent : Color.urgent
+          color: root.p2pSupported ? Commons.Color.accent : Commons.Color.urgent
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.caption
           font.bold: true
@@ -572,13 +578,13 @@ Panel {
         spacing: Style.space(8)
         Text {
           text: "• " + root.t("wifiBandLabel") + ":"
-          color: root.bar ? root.bar.foreground : Color.foreground
+          color: root.bar ? root.bar.foreground : Commons.Color.foreground
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.caption
         }
         Text {
           text: root.wifiBand === "5GHz" ? root.t("wifi5g") + " ✓" : (root.wifiBand === "2.4GHz" ? root.t("wifi24g") : root.wifiBand)
-          color: root.wifiBand === "5GHz" ? Color.accent : (root.wifiBand === "2.4GHz" ? (Color.urgent || Color.accent) : (root.bar ? root.bar.foreground : Color.foreground))
+          color: root.wifiBand === "5GHz" ? Commons.Color.accent : (root.wifiBand === "2.4GHz" ? (Commons.Color.urgent || Commons.Color.accent) : (root.bar ? root.bar.foreground : Commons.Color.foreground))
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.caption
           font.bold: true
@@ -590,13 +596,13 @@ Panel {
         spacing: Style.space(8)
         Text {
           text: "• " + root.t("portalLabel") + ":"
-          color: root.bar ? root.bar.foreground : Color.foreground
+          color: root.bar ? root.bar.foreground : Commons.Color.foreground
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.caption
         }
         Text {
           text: root.portalOk ? root.t("active") + " ✓" : root.t("notDetected") + " ✗"
-          color: root.portalOk ? Color.accent : Color.urgent
+          color: root.portalOk ? Commons.Color.accent : Commons.Color.urgent
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.caption
           font.bold: true
@@ -608,13 +614,13 @@ Panel {
         spacing: Style.space(8)
         Text {
           text: "• " + root.t("firewallLabel") + ":"
-          color: root.bar ? root.bar.foreground : Color.foreground
+          color: root.bar ? root.bar.foreground : Commons.Color.foreground
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.caption
         }
         Text {
           text: root.firewallState.firewallOk ? root.t("allowed") + " ✓" : root.t("blocked") + " ✗"
-          color: root.firewallState.firewallOk ? Color.accent : Color.urgent
+          color: root.firewallState.firewallOk ? Commons.Color.accent : Commons.Color.urgent
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.caption
           font.bold: true
@@ -626,12 +632,12 @@ Panel {
         text: root.t("btnFixFirewall")
         iconText: "󰒃"
         bordered: true
-        foreground: Color.urgent
+        foreground: Commons.Color.urgent
         fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
         onClicked: root.fixFirewall()
       }
 
-      PanelSeparator { foreground: root.bar ? root.bar.foreground : Color.foreground }
+      PanelSeparator { foreground: root.bar ? root.bar.foreground : Commons.Color.foreground }
 
       // ---------- Sección 4: Selector de Idioma ----------
       Flow {
@@ -656,7 +662,7 @@ Panel {
             text: modelData.label
             bordered: true
             active: root.selectedLang === modelData.code
-            foreground: root.selectedLang === modelData.code ? Color.accent : (root.bar ? root.bar.foreground : Color.foreground)
+            foreground: root.selectedLang === modelData.code ? Commons.Color.accent : (root.bar ? root.bar.foreground : Commons.Color.foreground)
             fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
             fontSize: Style.font.caption
             onClicked: root.selectedLang = modelData.code
